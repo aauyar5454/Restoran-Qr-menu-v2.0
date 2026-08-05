@@ -1,0 +1,236 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── QR HAVUZU ───────────────────────────────────────────────────────────────
+
+model QrCode {
+  id           String     @id @default(cuid())
+  shortCode    String     @unique
+  status       QrStatus   @default(AVAILABLE)
+  restaurantId String?    @unique
+  restaurant   Restaurant? @relation(fields: [restaurantId], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@map("qr_codes")
+}
+
+enum QrStatus {
+  AVAILABLE
+  ASSIGNED
+  CANCELLED
+}
+
+// ─── LOKASYON ────────────────────────────────────────────────────────────────
+
+model City {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  districts   District[]
+  restaurants Restaurant[]
+
+  @@map("cities")
+}
+
+model District {
+  id            Int            @id @default(autoincrement())
+  name          String
+  cityId        Int
+  city          City           @relation(fields: [cityId], references: [id])
+  neighborhoods Neighborhood[]
+  restaurants   Restaurant[]
+
+  @@unique([name, cityId])
+  @@map("districts")
+}
+
+model Neighborhood {
+  id          Int          @id @default(autoincrement())
+  name        String
+  districtId  Int
+  district    District     @relation(fields: [districtId], references: [id])
+  restaurants Restaurant[]
+
+  @@unique([name, districtId])
+  @@map("neighborhoods")
+}
+
+// ─── RESTORAN (TENANT) ───────────────────────────────────────────────────────
+
+model Restaurant {
+  id           String @id @default(cuid())
+  name         String
+  slug         String @unique
+  ownerName    String
+  phone        String
+  email        String @unique
+  username     String @unique
+  passwordHash String
+
+  // Konum
+  cityId         Int?
+  city           City?         @relation(fields: [cityId], references: [id])
+  districtId     Int?
+  district       District?     @relation(fields: [districtId], references: [id])
+  neighborhoodId Int?
+  neighborhood   Neighborhood? @relation(fields: [neighborhoodId], references: [id])
+  streetAddress  String?
+  latitude       Float?
+  longitude      Float?
+  fullAddress    String?
+
+  // Abonelik
+  subscriptionStart DateTime @default(now())
+  subscriptionEnd   DateTime
+  isActive          Boolean  @default(true)
+
+  // Medya
+  logoUrl String?
+
+  // İlişkiler
+  qrCode        QrCode?
+  categories    Category[]
+  campaignMenus CampaignMenu[]
+  themeSettings ThemeSettings?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([subscriptionEnd])
+  @@map("restaurants")
+}
+
+// ─── KATEGORİ ────────────────────────────────────────────────────────────────
+
+model Category {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name         String
+  sortOrder    Int        @default(0)
+  isActive     Boolean    @default(true)
+  products     Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([restaurantId])
+  @@index([restaurantId, isActive, sortOrder])
+  @@map("categories")
+}
+
+// ─── ÜRÜN ────────────────────────────────────────────────────────────────────
+
+model Product {
+  id           String   @id @default(cuid())
+  categoryId   String
+  category     Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  restaurantId String
+  name         String
+  description  String?
+  price        Decimal  @db.Decimal(10, 2)
+  imageUrl     String?
+  calories     Int?
+  prepTime     Int?
+  isAvailable  Boolean  @default(true)
+  sortOrder    Int      @default(0)
+
+  campaignItems CampaignMenuItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([restaurantId])
+  @@index([categoryId, isAvailable, sortOrder])
+  @@map("products")
+}
+
+// ─── FIRSAT MENÜ (KAMPANYA) ───────────────────────────────────────────────────
+
+model CampaignMenu {
+  id            String             @id @default(cuid())
+  restaurantId  String
+  restaurant    Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name          String
+  campaignPrice Decimal            @db.Decimal(10, 2)
+  isActive      Boolean            @default(true)
+  items         CampaignMenuItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([restaurantId])
+  @@map("campaign_menus")
+}
+
+model CampaignMenuItem {
+  id         String       @id @default(cuid())
+  campaignId String
+  campaign   CampaignMenu @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product      @relation(fields: [productId], references: [id])
+  quantity   Int          @default(1)
+
+  @@map("campaign_menu_items")
+}
+
+// ─── TEMA AYARLARI ───────────────────────────────────────────────────────────
+
+model ThemeSettings {
+  id           String     @id @default(cuid())
+  restaurantId String     @unique
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  bgType     BgType @default(COLOR)
+  bgColor    String @default("#ffffff")
+  bgImageUrl String?
+  bgPattern  String?
+
+  fontFamily String @default("inter")
+
+  categoryBgColor     String @default("#f3f4f6")
+  categoryTextColor   String @default("#111827")
+  activeCategoryColor String @default("#3b82f6")
+
+  cardBgColor      String @default("#ffffff")
+  cardBorderColor  String @default("#e5e7eb")
+  cardBorderRadius Int    @default(8)
+  productNameColor String @default("#111827")
+  descriptionColor String @default("#6b7280")
+  priceColor       String @default("#ef4444")
+
+  campaignBgColor     String @default("#fef3c7")
+  campaignBorderColor String @default("#f59e0b")
+
+  presetTheme String?
+
+  updatedAt DateTime @updatedAt
+
+  @@map("theme_settings")
+}
+
+enum BgType {
+  COLOR
+  PATTERN
+  IMAGE
+}
+
+// ─── ADMİN ───────────────────────────────────────────────────────────────────
+
+model Admin {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  supportPhone String?
+  createdAt    DateTime @default(now())
+
+  @@map("admins")
+}

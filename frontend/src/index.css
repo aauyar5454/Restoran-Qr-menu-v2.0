@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* scrollbar gizleme - menü sekmeleri ve kategori listeleri */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* mobil menü tab barı için extra scrollbar gizleme */
+[style*="scrollbar-width"] { scrollbar-width: none; }
