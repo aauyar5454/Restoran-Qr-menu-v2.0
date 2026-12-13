@@ -1,4 +1,4 @@
-.claude/settings.local.json
+.claude/
 backend/uploads/*
 !backend/uploads/.gitkeep
 .DS_Store

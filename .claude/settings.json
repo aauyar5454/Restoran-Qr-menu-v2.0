@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(npx prisma *)",
-      "Bash(ssh -i ~/.ssh/id_ed25519 root@217.18.210.164 bash)",
-      "Bash(scp -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no \"c:/Users/Ahmet/Desktop/qr_menu/backend/src/index.ts\" root@217.18.210.164:/var/www/ceptemenum/backend/src/index.ts)"
-    ]
-  }
-}
