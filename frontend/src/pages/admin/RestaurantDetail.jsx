@@ -179,11 +179,23 @@ export default function RestaurantDetail() {
 
               <div className="sm:col-span-2">
                 <p className="text-gray-500 text-xs mb-1">Konum</p>
-                <p className="font-medium text-gray-900 flex items-center gap-1">
-                  <MapPin size={13} className="text-gray-400" />
-                  {[restaurant.city?.name, restaurant.district?.name, restaurant.neighborhood?.name]
-                    .filter(Boolean).join(" / ") || "—"}
-                </p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="font-medium text-gray-900 flex items-center gap-1">
+                    <MapPin size={13} className="text-gray-400" />
+                    {[restaurant.city?.name, restaurant.district?.name, restaurant.neighborhood?.name]
+                      .filter(Boolean).join(" / ") || "—"}
+                  </p>
+                  {restaurant.latitude && restaurant.longitude && (
+                    <a
+                      href={`https://www.google.com/maps?q=${restaurant.latitude},${restaurant.longitude}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs text-blue-600 hover:text-blue-700 font-medium underline"
+                    >
+                      Haritada Gör ({restaurant.latitude}, {restaurant.longitude})
+                    </a>
+                  )}
+                </div>
               </div>
 
               <div className="sm:col-span-2">

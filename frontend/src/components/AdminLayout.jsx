@@ -1,11 +1,13 @@
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
-import { LayoutDashboard, Users, QrCode, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, Users, QrCode, MessageSquareText, LogOut, Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
+import api from "../api/client.js";
 
 const nav = [
   { to: "/admin/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/admin/restaurants", icon: Users, label: "Restoranlar" },
   { to: "/admin/qr-pool", icon: QrCode, label: "QR Havuzu" },
+  { to: "/admin/talepler", icon: MessageSquareText, label: "Talepler" },
 ];
 
 export default function AdminLayout({ children }) {
@@ -23,7 +25,8 @@ export default function AdminLayout({ children }) {
     return () => window.removeEventListener("resize", handler);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try { await api.post("/auth/logout"); } catch { /* yoksay */ }
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     navigate("/login");

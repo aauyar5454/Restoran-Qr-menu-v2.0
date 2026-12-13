@@ -1,6 +1,6 @@
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
-  UtensilsCrossed, Tag, Palette, Share2, User, Phone, LogOut, Menu, X, ChefHat, Eye,
+  UtensilsCrossed, Tag, Palette, Share2, User, Phone, MessageSquareText, LogOut, Menu, X, ChefHat, Eye,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { getImageUrl } from "../utils/imageUrl.js";
@@ -11,6 +11,7 @@ const nav = [
   { to: "/restaurant-panel/campaigns", icon: Tag, label: "Kampanyalar" },
   { to: "/restaurant-panel/theme", icon: Palette, label: "Tema" },
   { to: "/restaurant-panel/share", icon: Share2, label: "QR Kodum" },
+  { to: "/restaurant-panel/talepler", icon: MessageSquareText, label: "Taleplerim" },
   { to: "/restaurant-panel/account", icon: User, label: "Hesabım" },
   { to: "/restaurant-panel/contact", icon: Phone, label: "Destek" },
 ];
@@ -51,7 +52,8 @@ export default function RestaurantLayout({ children }) {
     return () => window.removeEventListener("resize", handler);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try { await rApi.post("/auth/logout"); } catch { /* yoksay */ }
     sessionStorage.removeItem("restaurant_token");
     sessionStorage.removeItem("restaurant_user");
     localStorage.removeItem("restaurant_token");

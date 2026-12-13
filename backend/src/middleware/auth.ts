@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import { prisma } from "../lib/prisma.ts";
+import { one } from "../lib/db.ts";
 import { JWT_SECRET } from "../lib/config.ts";
 
 export interface AuthRequest extends Request {
@@ -33,22 +33,22 @@ export async function requireRestaurant(req: AuthRequest, res: Response, next: N
     if (payload.role !== "restaurant") return res.status(403).json({ error: "Yetkisiz erişim" });
 
     // Abonelik ve aktiflik kontrolü
-    const restaurant = await prisma.restaurant.findUnique({
-      where: { id: payload.id },
-      select: { id: true, isActive: true, subscriptionEnd: true },
-    });
+    const restaurant = await one<{ id: string; aktif_mi: boolean; abonelik_bitis: string }>(
+      "SELECT id, aktif_mi, abonelik_bitis FROM restoranlar WHERE id = $1",
+      [payload.id]
+    );
 
     if (!restaurant) return res.status(401).json({ error: "Hesap bulunamadı" });
 
     // Abonelik süresi dolmuşsa otomatik askıya al
-    if (new Date(restaurant.subscriptionEnd) < new Date()) {
-      if (restaurant.isActive) {
-        await prisma.restaurant.update({ where: { id: payload.id }, data: { isActive: false } });
+    if (new Date(restaurant.abonelik_bitis) < new Date()) {
+      if (restaurant.aktif_mi) {
+        await one("UPDATE restoranlar SET aktif_mi = FALSE WHERE id = $1", [payload.id]);
       }
       return res.status(403).json({ error: "subscription_expired" });
     }
 
-    if (!restaurant.isActive) {
+    if (!restaurant.aktif_mi) {
       return res.status(403).json({ error: "account_suspended" });
     }
 

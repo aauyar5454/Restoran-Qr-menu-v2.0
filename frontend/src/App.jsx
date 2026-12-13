@@ -8,6 +8,7 @@ import Restaurants from "./pages/admin/Restaurants.jsx";
 import NewRestaurant from "./pages/admin/NewRestaurant.jsx";
 import RestaurantDetail from "./pages/admin/RestaurantDetail.jsx";
 import QrPool from "./pages/admin/QrPool.jsx";
+import AdminTalepler from "./pages/admin/Talepler.jsx";
 
 // Restaurant Panel
 import RestaurantLayout from "./components/RestaurantLayout.jsx";
@@ -19,6 +20,7 @@ import ThemeSettings from "./pages/restaurant/ThemeSettings.jsx";
 import ShareMenu from "./pages/restaurant/ShareMenu.jsx";
 import AccountSettings from "./pages/restaurant/AccountSettings.jsx";
 import Contact from "./pages/restaurant/Contact.jsx";
+import RestaurantTalepler from "./pages/restaurant/Talepler.jsx";
 
 // Public
 import MenuPage from "./pages/public/MenuPage.jsx";
@@ -77,6 +79,7 @@ export default function App() {
         <Route path="/admin/restaurants/new" element={<AdminPage component={NewRestaurant} />} />
         <Route path="/admin/restaurants/:id" element={<AdminPage component={RestaurantDetail} />} />
         <Route path="/admin/qr-pool" element={<AdminPage component={QrPool} />} />
+        <Route path="/admin/talepler" element={<AdminPage component={AdminTalepler} />} />
 
         {/* Restoran Paneli */}
         <Route path="/restaurant-login" element={<RestaurantLogin />} />
@@ -87,6 +90,7 @@ export default function App() {
         <Route path="/restaurant-panel/share" element={<RestaurantPage component={ShareMenu} />} />
         <Route path="/restaurant-panel/account" element={<RestaurantPage component={AccountSettings} />} />
         <Route path="/restaurant-panel/contact" element={<RestaurantPage component={Contact} />} />
+        <Route path="/restaurant-panel/talepler" element={<RestaurantPage component={RestaurantTalepler} />} />
 
         {/* Halka açık menü */}
         <Route path="/menu/:slug" element={<MenuPage />} />

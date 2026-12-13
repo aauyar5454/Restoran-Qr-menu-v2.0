@@ -59,3 +59,15 @@ export const paginationRules = [
 export const reorderRules = [
   body("items").isArray({ max: 300 }).withMessage("Sıralama listesi 300 elemandan fazla olamaz"),
 ];
+
+// ── Talep oluşturma (restoran) ──────────────────────────────────────────────
+export const talepCreateRules = [
+  body("subject").trim().notEmpty().withMessage("Konu zorunludur").isLength({ max: 150 }).withMessage("Konu 150 karakteri geçemez"),
+  body("description").trim().notEmpty().withMessage("Açıklama zorunludur").isLength({ max: 2000 }).withMessage("Açıklama 2000 karakteri geçemez"),
+];
+
+// ── Talep yanıtlama (admin) ─────────────────────────────────────────────────
+export const talepYanitRules = [
+  body("status").isIn(["BEKLEMEDE", "INCELENIYOR", "COZULDU", "REDDEDILDI"]).withMessage("Geçersiz durum"),
+  body("reply").optional({ nullable: true }).isLength({ max: 2000 }).withMessage("Yanıt 2000 karakteri geçemez"),
+];

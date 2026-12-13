@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import useTitle from "../../hooks/useTitle.js";
-import { User, Lock, Calendar, Phone, Mail, Store, CheckCircle } from "lucide-react";
+import { User, Lock, Calendar, Phone, Mail, Store, CheckCircle, Receipt } from "lucide-react";
 import rApi from "../../api/restaurantClient.js";
 import ImageUpload from "../../components/ImageUpload.jsx";
 
@@ -37,6 +37,7 @@ export default function AccountSettings() {
   useTitle("Hesap Ayarları");
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [payments, setPayments] = useState([]);
 
   const [pwForm, setPwForm] = useState({ currentPassword: "", newPassword: "", confirm: "" });
   const [pwLoading, setPwLoading] = useState(false);
@@ -45,6 +46,7 @@ export default function AccountSettings() {
 
   useEffect(() => {
     rApi.get("/restaurant/me").then((r) => setProfile(r.data)).finally(() => setLoading(false));
+    rApi.get("/restaurant/odemeler").then((r) => setPayments(r.data)).catch(() => {});
   }, []);
 
   const handleLogoChange = async (url) => {
@@ -149,6 +151,32 @@ export default function AccountSettings() {
           <p className="text-xs text-gray-400 mt-2 bg-gray-50 rounded-xl px-3 py-2">
             Profil bilgilerinizi değiştirmek için yöneticinizle iletişime geçin.
           </p>
+        </div>
+
+        {/* Ödeme Geçmişi */}
+        <div className="bg-white rounded-2xl border border-gray-100 p-5">
+          <div className="flex items-center gap-2 mb-4 pb-4 border-b border-gray-50">
+            <Receipt size={16} className="text-orange-500" />
+            <h2 className="font-semibold text-gray-900">Ödeme Geçmişi</h2>
+          </div>
+
+          {payments.length === 0 ? (
+            <p className="text-sm text-gray-400 text-center py-4">Henüz ödeme kaydı yok</p>
+          ) : (
+            <div className="space-y-2">
+              {payments.map((p) => (
+                <div key={p.id} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-gray-50">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">₺{parseFloat(p.amount).toFixed(2)}</p>
+                    <p className="text-xs text-gray-400">
+                      {new Date(p.periodStart).toLocaleDateString("tr-TR")} – {new Date(p.periodEnd).toLocaleDateString("tr-TR")}
+                    </p>
+                  </div>
+                  <p className="text-xs text-gray-400">{new Date(p.paymentDate).toLocaleDateString("tr-TR")}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Şifre Değiştir */}

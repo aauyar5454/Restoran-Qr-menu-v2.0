@@ -223,6 +223,10 @@ export default function NewRestaurant() {
                   onChange={set("username")}
                   placeholder="burgerhouse"
                   required
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck="false"
                 />
               </div>
             </Field>
@@ -237,6 +241,7 @@ export default function NewRestaurant() {
                   placeholder="••••••••"
                   required
                   minLength={6}
+                  autoComplete="new-password"
                 />
               </div>
             </Field>
